@@ -8,6 +8,12 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     cors_origins: str = "http://localhost:3000"
     target_allowlist_required: bool = True
+    # Server-only Jira Cloud credentials. Never expose these through NEXT_PUBLIC_*.
+    jira_base_url: str = ""
+    jira_email: str = ""
+    jira_api_token: str = ""
+    # Explicit edition selector: scale-cloud, scale-dc or squad.
+    zephyr_product: str = ""
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     @property
