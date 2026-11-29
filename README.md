@@ -52,6 +52,18 @@ To stop without deleting your data, run `.\scripts\stop-local.ps1` on Windows or
 
 The SauceDemo starter website is seeded automatically. In Training Lab, select SauceDemo and start an observe-only exploration. No LLM key is required for deterministic crawling.
 
+## Jira and Zephyr integration (initial connector)
+
+The first integration slice provides read-only Jira Cloud connectivity and project metadata discovery. Configure `JIRA_BASE_URL`, `JIRA_EMAIL` and `JIRA_API_TOKEN` in the API service's server-side environment. Optionally set `ZEPHYR_PRODUCT` to `scale-cloud`, `scale-dc` or `squad`. Never expose integration credentials through `NEXT_PUBLIC_*` variables or commit real tokens.
+
+Available endpoints:
+- `GET /api/v1/integrations/jira/status`
+- `GET /api/v1/integrations/jira/projects`
+- `GET /api/v1/integrations/jira/projects/{project_key}/metadata`
+- `GET /api/v1/integrations/jira/zephyr/detection`
+
+See [Jira integration notes](docs/JIRA_INTEGRATION.md). Jira issue creation and Zephyr synchronization are deliberately not enabled in this initial read-only slice.
+
 ## Vercel deployment boundary
 
 Vercel hosts the Next.js control plane. Browser automation and Celery workers run in separate containers. The browser talks to the same-origin `/api/ai78qa` proxy; the proxy injects `AI78QA_API_KEY` server-side and forwards to `AI78QA_API_URL`. Set `NEXT_PUBLIC_API_BASE_URL=/api/ai78qa` in the Vercel build environment. On the API service set `APP_ENV=production`, `API_ACCESS_KEY`, `DATABASE_URL`, and `REDIS_URL`. Set the same key as Vercel's server-only `AI78QA_API_KEY`. Never expose it through a `NEXT_PUBLIC_*` variable. Keep the Vercel project protected by SSO until proper user identity and tenant isolation are implemented.
@@ -68,7 +80,6 @@ Vercel hosts the Next.js control plane. Browser automation and Celery workers ru
 ## Status
 
 The local Docker stack is the supported free-first execution environment. It runs the API, PostgreSQL, Redis, Playwright worker and Next.js dashboard together. The current discovery worker performs bounded same-host crawling, inventories forms and UI elements, safely explores selected menu/tab/disclosure controls, records before/after UI state transitions, and exposes page/transition read APIs. See [Deep Browser Discovery](docs/DISCOVERY_ENGINE.md). The web build and Python checks are wired into GitHub Actions. This is a working discovery foundation—not yet a full autonomous QA suite: authenticated browser sessions, object-storage archival for large-scale evidence and browser traces, user-approved business transactions, cross-browser runs, full API testing, and production-grade identity/tenant isolation remain subsequent milestones. ML model performance must be measured on held-out websites before a model is described as transfer-ready.
-
 
 ## Lightweight MVP (recommended first run)
 
