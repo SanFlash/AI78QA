@@ -64,6 +64,7 @@ services:
     name: ai78qa-redis
     plan: free
     region: singapore
+    ipAllowList: []
     maxmemoryPolicy: noeviction
 
 databases:
