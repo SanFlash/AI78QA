@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, Query
+import re
 
 from app.config import settings
 from app.integrations.jira.client import (
@@ -74,7 +75,7 @@ async def list_jira_projects(limit: int = Query(default=50, ge=1, le=100)):
 
 @router.get("/projects/{project_key}/metadata")
 async def get_jira_project_metadata(project_key: str):
-    if not project_key or len(project_key) > 64:
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", project_key or ""):
         raise HTTPException(422, "Invalid Jira project key.")
     client = _client_or_503()
     try:
