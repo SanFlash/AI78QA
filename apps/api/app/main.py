@@ -12,6 +12,7 @@ from app.database import get_db
 from app.models import Project, TrainingWebsite, TrainingSession, AuditEvent, Observation, EvidenceArtifact
 from app.schemas import WebsiteCreate, WebsiteRead, SessionCreate, SessionRead, HealthRead
 from app.security import validate_target_url, UnsafeTarget
+from app.integrations.jira.router import router as jira_integration_router
 from celery import Celery
 from app.seed import seed_demo_website
 
@@ -19,6 +20,7 @@ seed_demo_website()
 queue = Celery("ai78qa-api", broker=settings.redis_url, backend=settings.redis_url)
 app = FastAPI(title="AI78QA API", version="0.1.0", description="Autonomous QA and Training Lab API")
 app.add_middleware(CORSMiddleware, allow_origins=settings.origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.include_router(jira_integration_router)
 
 @app.middleware("http")
 async def require_api_access_key(request, call_next):

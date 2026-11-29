@@ -43,6 +43,10 @@ services:
       REDIS_URL: redis://redis:6379/0
       CORS_ORIGINS: http://localhost:3000
       EVIDENCE_DIR: /data/evidence
+      JIRA_BASE_URL: ${JIRA_BASE_URL:-}
+      JIRA_EMAIL: ${JIRA_EMAIL:-}
+      JIRA_API_TOKEN: ${JIRA_API_TOKEN:-}
+      ZEPHYR_PRODUCT: ${ZEPHYR_PRODUCT:-}
     volumes:
       - evidence_data:/data/evidence:ro
     ports:

@@ -1,0 +1,56 @@
+# AI78QA Render Blueprint
+# Free-first validation stack. The background worker uses a paid Starter instance.
+services:
+  - type: web
+    name: ai78qa-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_SECRET_KEY
+        generateValue: true
+      - key: API_ACCESS_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ai78qa-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: ai78qa-redis
+          property: connectionString
+      - key: CORS_ORIGINS
+        value: https://ai78qa.vercel.app
+      - key: EVIDENCE_DIR
+        value: /data/evidence
+      - key: JIRA_BASE_URL
+        sync: false
+      - key: JIRA_EMAIL
+        sync: false
+      - key: JIRA_API_TOKEN
+        sync: false
+      - key: ZEPHYR_PRODUCT
+        sync: false
+
+  - type: keyvalue
+    name: ai78qa-redis
+    plan: free
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
+
+databases:
+  - name: ai78qa-db
+    databaseName: ai78qa
+    user: ai78qa
+    plan: free
+    region: singapore
+    postgresMajorVersion: 16
+    ipAllowList: []
